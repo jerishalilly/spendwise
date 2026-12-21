@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Accounts - SpendWise{% endblock %}
+{% block page_title %}My Accounts{% endblock %}
+
+{% block content %}
+<div class="top-actions">
+  <a href="{{ url_for('add_account') }}" class="btn-violet"><i class="bi bi-plus-circle"></i> Add Account</a>
+</div>
+
+{% if accounts %}
+<div class="accounts-grid">
+  {% for a in accounts %}
+  <div class="account-card">
+    <div class="acc-header">
+      <div class="acc-icon">
+        {% if a.account_type == 'Cash Account' %}<i class="bi bi-cash-stack"></i>
+        {% elif a.account_type == 'Bank Account' %}<i class="bi bi-bank"></i>
+        {% elif a.account_type == 'Debit Card' %}<i class="bi bi-credit-card"></i>
+        {% else %}<i class="bi bi-piggy-bank"></i>{% endif %}
+      </div>
+      <div>
+        <div class="acc-name">{{ a.name }}</div>
+        <div class="acc-type">{{ a.account_type }}</div>
+      </div>
+    </div>
+    <div class="acc-balance">₹{{ '%.2f' % a.balance }}</div>
+    <div class="acc-desc">{{ a.description or 'No description' }}</div>
+    <div class="acc-actions">
+      <a href="{{ url_for('qr_code', account_id=a.id) }}" target="_blank" class="btn-mini"><i class="bi bi-qr-code"></i> QR</a>
+      <a href="{{ url_for('edit_account', id=a.id) }}" class="btn-mini"><i class="bi bi-pencil"></i> Edit</a>
+      <form method="POST" action="{{ url_for('delete_account', id=a.id) }}" style="display:inline;" onsubmit="return confirm('Delete this account?');">
+        <button type="submit" class="btn-mini danger"><i class="bi bi-trash"></i> Delete</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card-panel">
+  <p class="empty-msg">No accounts yet. <a href="{{ url_for('add_account') }}">Add your first account</a> to get started.</p>
+</div>
+{% endif %}
+{% endblock %}

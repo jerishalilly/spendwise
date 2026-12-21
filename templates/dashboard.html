@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - SpendWise{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card violet-glow">
+    <div class="stat-label"><i class="bi bi-piggy-bank"></i> Total Savings</div>
+    <div class="stat-value">₹{{ '%.2f' % stats.total_savings }}</div>
+    <div class="stat-note">Available + Locked</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><i class="bi bi-arrow-down-circle"></i> Total Deposits</div>
+    <div class="stat-value">₹{{ '%.2f' % stats.total_deposit }}</div>
+    <div class="stat-note">All-time deposits</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><i class="bi bi-cart-dash"></i> Spend This Month</div>
+    <div class="stat-value">₹{{ '%.2f' % stats.spend_this_month }}</div>
+    <div class="stat-note">Current month</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><i class="bi bi-bullseye"></i> Monthly Budget</div>
+    <div class="stat-value">₹{{ '%.2f' % stats.monthly_budget }}</div>
+    <div class="stat-note">This month's limit</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><i class="bi bi-wallet"></i> Remaining Budget</div>
+    <div class="stat-value">₹{{ '%.2f' % stats.remaining_budget }}</div>
+    <div class="stat-note">Left to spend</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><i class="bi bi-cash-coin"></i> Cash Balance</div>
+    <div class="stat-value">₹{{ '%.2f' % stats.cash_balance }}</div>
+    <div class="stat-note">Cash accounts</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><i class="bi bi-credit-card"></i> Card Balance</div>
+    <div class="stat-value">₹{{ '%.2f' % stats.card_balance }}</div>
+    <div class="stat-note">Debit cards</div>
+  </div>
+</div>
+
+<div class="quick-actions">
+  <a href="{{ url_for('add_expense') }}" class="btn-violet"><i class="bi bi-plus-circle"></i> Quick Add Expense</a>
+  <a href="{{ url_for('deposit') }}" class="btn-violet"><i class="bi bi-arrow-down-circle"></i> Quick Deposit</a>
+  <a href="{{ url_for('accounts') }}" class="btn-outline-violet"><i class="bi bi-qr-code"></i> QR Codes</a>
+</div>
+
+<div class="chart-row">
+  <div class="card-panel">
+    <h3><i class="bi bi-bar-chart"></i> Monthly Expenses</h3>
+    <canvas id="expenseChart" height="220"></canvas>
+  </div>
+  <div class="card-panel">
+    <h3><i class="bi bi-pie-chart"></i> Savings Progress</h3>
+    <canvas id="savingsChart" height="220"></canvas>
+  </div>
+</div>
+
+<div class="card-panel">
+  <h3><i class="bi bi-clock-history"></i> Recent Transactions</h3>
+  {% if recent_tx %}
+  <div class="table-responsive">
+    <table class="table table-dark-violet">
+      <thead><tr><th>Title</th><th>Category</th><th>Type</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for t in recent_tx %}
+        <tr>
+          <td>{{ t.title }}</td>
+          <td>{{ t.category }}</td>
+          <td><span class="badge badge-{{ t.tx_type }}">{{ t.tx_type }}</span></td>
+          <td>₹{{ '%.2f' % t.amount }}</td>
+          <td>{{ t.date.strftime('%d %b %Y') }}</td>
+          <td>{{ t.status }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty-msg">No transactions yet. Start by adding an expense or deposit.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<canvas id="expenseChart" height="220"
+        data-labels='{{ chart_labels|tojson }}'
+        data-values='{{ chart_data|tojson }}'></canvas>
+
+<script>
+(function () {
+  var c1 = document.getElementById('expenseChart');
+  var c2 = document.getElementById('savingsChart');
+
+  // Expense bar chart
+  if (c1 && window.Chart) {
+    var labels = JSON.parse(c1.dataset.labels || '[]');
+    var values = JSON.parse(c1.dataset.values || '[]');
+    new Chart(c1, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Expenses (Rs)',
+          data: values,
+          backgroundColor: 'rgba(139, 92, 246, 0.6)',
+          borderColor: '#A855F7',
+          borderWidth: 1,
+          borderRadius: 8
+        }]
+      },
+      options: {
+        plugins: { legend: { labels: { color: '#fff' } } },
+        scales: {
+          x: { ticks: { color: '#A1A1AA' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          y: { ticks: { color: '#A1A1AA' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+        }
+      }
+    });
+  }
+
+  // Savings doughnut
+  if (c2 && window.Chart) {
+    var locked = parseFloat(c2.dataset.locked || 0);
+    var available = parseFloat(c2.dataset.available || 0);
+    new Chart(c2, {
+      type: 'doughnut',
+      data: {
+        labels: ['Locked Savings', 'Available Balance'],
+        datasets: [{
+          data: [locked, available],
+          backgroundColor: ['#A855F7', '#8B5CF6'],
+          borderColor: '#0B0714',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        plugins: { legend: { labels: { color: '#fff' } } }
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Edit Account - SpendWise{% endblock %}
+{% block page_title %}Edit Account{% endblock %}
+{% block content %}
+<div class="form-card">
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      <label>Account Name</label>
+      {{ form.name(class="form-control") }}
+    </div>
+    <div class="form-group">
+      <label>Account Type</label>
+      {{ form.account_type(class="form-control") }}
+    </div>
+    <div class="form-group">
+      <label>Initial Balance (₹) - changes adjust current balance</label>
+      {{ form.initial_balance(class="form-control", step="0.01") }}
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      {{ form.description(class="form-control", rows="3") }}
+    </div>
+    <button type="submit" class="btn-violet">Update Account</button>
+    <a href="{{ url_for('accounts') }}" class="btn-outline-violet">Cancel</a>
+  </form>
+</div>
+{% endblock %}

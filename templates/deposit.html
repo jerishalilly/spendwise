@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}New Deposit - SpendWise{% endblock %}
+{% block page_title %}Create Locked Deposit{% endblock %}
+{% block content %}
+<div class="form-card">
+  <p class="info-note"><i class="bi bi-info-circle"></i> Locked savings cannot be withdrawn before the maturity date. This is a simulated savings ledger for a student project — not a real bank deposit.</p>
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    <div class="form-group">
+      <label>Deposit Title</label>
+      {{ form.title(class="form-control", placeholder="e.g. Emergency Fund") }}
+      {% for e in form.title.errors %}<div class="error-msg">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="form-group">
+      <label>Deposit Amount (₹)</label>
+      {{ form.amount(class="form-control", step="0.01") }}
+      {% for e in form.amount.errors %}<div class="error-msg">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="form-group">
+      <label>Select Account</label>
+      {{ form.account_id(class="form-control") }}
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Deposit Date</label>
+        {{ form.deposit_date(class="form-control") }}
+      </div>
+      <div class="form-group">
+        <label>Lock Duration</label>
+        {{ form.lock_duration(class="form-control", id="lock_duration") }}
+      </div>
+    </div>
+    <div class="form-group" id="custom_date_group" style="display:none;">
+      <label>Custom Maturity Date</label>
+      {{ form.custom_maturity(class="form-control", id="custom_maturity") }}
+    </div>
+    <button type="submit" class="btn-violet">Deposit <i class="bi bi-lock"></i></button>
+    <a href="{{ url_for('savings') }}" class="btn-outline-violet">Cancel</a>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const lockSel = document.getElementById('lock_duration');
+const customGroup = document.getElementById('custom_date_group');
+function toggleCustom() {
+  customGroup.style.display = lockSel.value === 'Custom' ? 'block' : 'none';
+}
+lockSel.addEventListener('change', toggleCustom);
+toggleCustom();
+</script>
+{% endblock %}

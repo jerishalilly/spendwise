@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}History - SpendWise{% endblock %}
+{% block page_title %}Transaction History{% endblock %}
+{% block content %}
+
+<div class="card-panel">
+  <form method="GET" class="filter-form">
+    <div class="form-group">
+      <label>Search Title</label>
+      <input type="text" name="search" class="form-control" value="{{ search }}" placeholder="e.g. Coffee">
+    </div>
+    <div class="form-group">
+      <label>Category</label>
+      <select name="category" class="form-control">
+        <option value="">All Categories</option>
+        {% for c in categories %}
+        <option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Type</label>
+      <select name="type" class="form-control">
+        <option value="">All Types</option>
+        <option value="expense" {% if tx_type == 'expense' %}selected{% endif %}>Expense</option>
+        <option value="deposit" {% if tx_type == 'deposit' %}selected{% endif %}>Deposit</option>
+        <option value="withdrawal" {% if tx_type == 'withdrawal' %}selected{% endif %}>Withdrawal</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Sort</label>
+      <select name="sort" class="form-control">
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+        <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn-violet"><i class="bi bi-funnel"></i> Apply Filter</button>
+      <a href="{{ url_for('history') }}" class="btn-outline-violet"><i class="bi bi-x-circle"></i> Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="card-panel">
+  {% if transactions %}
+  <div class="table-responsive">
+    <table class="table table-dark-violet">
+      <thead>
+        <tr><th>Title</th><th>Category</th><th>Type</th><th>Amount</th><th>Date</th><th>Account</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+      {% for t in transactions %}
+      <tr>
+        <td>{{ t.title }}</td>
+        <td><span class="badge badge-cat">{{ t.category }}</span></td>
+        <td><span class="badge badge-{{ t.tx_type }}">{{ t.tx_type }}</span></td>
+        <td>₹{{ '%.2f' % t.amount }}</td>
+        <td>{{ t.date.strftime('%d %b %Y') }}</td>
+        <td>{{ t.account.name if t.account else 'N/A' }}</td>
+        <td>{{ t.status }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty-msg">No transactions match your filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

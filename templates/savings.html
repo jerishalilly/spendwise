@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Savings - SpendWise{% endblock %}
+{% block page_title %}Student Savings{% endblock %}
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card violet-glow">
+    <div class="stat-label"><i class="bi bi-lock"></i> Total Locked Savings</div>
+    <div class="stat-value">₹{{ '%.2f' % stats.total_locked }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><i class="bi bi-wallet2"></i> Available Balance</div>
+    <div class="stat-value">₹{{ '%.2f' % stats.total_available }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><i class="bi bi-hourglass-split"></i> Active Deposits</div>
+    <div class="stat-value">{{ stats.active_deposits_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label"><i class="bi bi-check-circle"></i> Matured Deposits</div>
+    <div class="stat-value">{{ matured_ids|length }}</div>
+  </div>
+</div>
+
+<div class="top-actions">
+  <a href="{{ url_for('deposit') }}" class="btn-violet"><i class="bi bi-plus-circle"></i> New Deposit</a>
+</div>
+
+<div class="card-panel">
+  <h3><i class="bi bi-list-check"></i> Deposit History</h3>
+  {% if deposits %}
+  <div class="table-responsive">
+    <table class="table table-dark-violet">
+      <thead>
+        <tr>
+          <th>Title</th><th>Amount</th><th>Deposit Date</th><th>Maturity</th><th>Days Left</th><th>Status</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for d in deposits %}
+      <tr>
+        <td>{{ d.title }}</td>
+        <td>₹{{ '%.2f' % d.amount }}</td>
+        <td>{{ d.deposit_date.strftime('%d %b %Y') }}</td>
+        <td>{{ d.maturity_date.strftime('%d %b %Y') }}</td>
+        <td>
+          {% if d.status == 'withdrawn' %}—
+          {% elif d.maturity_date > today %}
+            {{ (d.maturity_date - today).days }} days
+          {% else %}
+            <span class="text-success">Matured</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if d.status == 'withdrawn' %}<span class="badge badge-expense">Withdrawn</span>
+          {% elif d.maturity_date > today %}<span class="badge badge-deposit">Locked</span>
+          {% else %}<span class="badge badge-withdrawal">Ready</span>{% endif %}
+        </td>
+        <td>
+          {% if d.status == 'active' and d.maturity_date <= today %}
+          <form method="POST" action="{{ url_for('withdraw_deposit', id=d.id) }}" style="display:inline;" onsubmit="return confirm('Withdraw ₹{{ '%.2f' % d.amount }}?');">
+            <button type="submit" class="btn-mini success"><i class="bi bi-arrow-up-circle"></i> Withdraw</button>
+          </form>
+          {% elif d.status == 'active' %}
+          <button class="btn-mini disabled" disabled title="Available after maturity"><i class="bi bi-lock"></i> Locked</button>
+          {% else %}
+          <span class="text-muted">Done</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty-msg">No deposits yet. Start saving by clicking "New Deposit".</p>
+  {% endif %}
+</div>
+{% endblock %}

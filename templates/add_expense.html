@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Add Expense - SpendWise{% endblock %}
+{% block page_title %}Add Expense{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <form method="POST" action="{{ url_for('add_expense') }}" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="form-group">
+      <label><i class="bi bi-card-text"></i> Expense Title</label>
+      {{ form.title(class="form-control", placeholder="e.g. Lunch, Bus Ticket") }}
+      {% for e in form.title.errors %}
+        <div class="error-msg">{{ e }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label><i class="bi bi-currency-rupee"></i> Amount (₹)</label>
+        {{ form.amount(class="form-control", step="0.01", placeholder="0.00") }}
+        {% for e in form.amount.errors %}
+          <div class="error-msg">{{ e }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label><i class="bi bi-tags"></i> Category</label>
+        {{ form.category(class="form-control") }}
+        {% for e in form.category.errors %}
+          <div class="error-msg">{{ e }}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label><i class="bi bi-bank"></i> Account</label>
+        {{ form.account_id(class="form-control") }}
+        {% for e in form.account_id.errors %}
+          <div class="error-msg">{{ e }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label><i class="bi bi-calendar"></i> Date</label>
+        {{ form.date(class="form-control") }}
+        {% for e in form.date.errors %}
+          <div class="error-msg">{{ e }}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label><i class="bi bi-chat-left-text"></i> Description</label>
+      {{ form.description(class="form-control", rows="3", placeholder="Optional notes...") }}
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:10px;">
+      <button type="submit" class="btn-violet">
+        <i class="bi bi-check-circle"></i> Save Expense
+      </button>
+      <a href="{{ url_for('expenses') }}" class="btn-outline-violet">
+        <i class="bi bi-x-circle"></i> Cancel
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}
